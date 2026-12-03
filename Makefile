@@ -25,7 +25,8 @@ dist/trait.json: HEAD
 	  | grep -v terms \
 	  | grep -v tbHierarchy \
 	  | grep -v references \
-	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "tb:resourceUrl": "https://doi.org/10.5281/zenodo.\2", "tb:resourceID": "\4" }|g' \
+	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
+	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "tb:resourceUrl": "https://doi.org/10.5281/zenodo.\3", "tb:resourceID": "\5" }|g' \
 	  > dist/trait-files.json
 	  cat dist/trait-files.json \
 	  | jq --raw-output '.["tb:resourceID"]' \
