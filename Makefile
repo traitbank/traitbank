@@ -12,7 +12,9 @@ clean:
 	rm -rf data/ dist/ tmp/
 
 HEAD: README.md
-	preston track --algo md5 -f <(cat README.md | grep -oE "^http[^ ]+")
+	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
+	# retrieve files associated with traitbank deposits
+	preston verify --algo md5 --remote https://zenodo.org
 	preston head --algo md5 > HEAD
 	echo -e "\n## Provenance\n\nRunning \n\`\`\`bash\npreston cat $(HEAD)\n\`\`\`\n on $(TRACK_DATE) using preston v$(PRESTON_VERSION) produced:\n\n\`\`\` " >> README.md
 	preston head --algo md5 | preston cat | grep hasVersion >> README.md
