@@ -11,13 +11,15 @@ all: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv dist/README.md
 clean:
 	rm -rf data/ dist/ tmp/
 
+dist/README.md:
+	mkdir -p dist
+	cp README.md dist/README.md
+
 HEAD: dist/README.md
 	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
 	preston head --algo md5 > HEAD
-	mkdir -p dist
-	cp README.md dist/README.md
 	echo -e "\n## Provenance\n\nRunning \n\`\`\`bash\npreston cat $(HEAD)\n\`\`\`\n on $(TRACK_DATE) using preston v$(PRESTON_VERSION) produced:\n\n\`\`\` " >> dist/README.md
 	preston head --algo md5 | preston cat | grep hasVersion >> dist/README.md
 	echo -e "\`\`\`\n" >> dist/README.md
@@ -52,6 +54,6 @@ dist/term.tsv: HEAD
 dist/taxon.tsv: HEAD
 	cat HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
 
-dist/reference.tsv: HEAD
+dist/source.tsv: HEAD
 	cat HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
 
