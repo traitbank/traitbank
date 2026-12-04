@@ -1,7 +1,7 @@
 [
 "tb:taxonKey",
-"exclude",
-"infer",
+"tb:exclude",
+"tb:infer",
 "http://rs.tdwg.org/dwc/terms/scientificName",
 "http://rs.tdwg.org/dwc/terms/measurementID",
 "http://rs.tdwg.org/dwc/terms/measurementRemarks",
