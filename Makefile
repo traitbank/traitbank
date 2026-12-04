@@ -6,7 +6,7 @@ HEAD = $(preston head --algo md5)
 
 TRACK_DATE = $(preston head --algo md5 | preston cat | grep startedAtTime | head -1 | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}')
 
-all: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/reference.tsv
+all: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv dist/README.md
 
 clean:
 	rm -rf data/ dist/ tmp/
@@ -16,9 +16,10 @@ HEAD: README.md
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
 	preston head --algo md5 > HEAD
-	echo -e "\n## Provenance\n\nRunning \n\`\`\`bash\npreston cat $(HEAD)\n\`\`\`\n on $(TRACK_DATE) using preston v$(PRESTON_VERSION) produced:\n\n\`\`\` " >> README.md
-	preston head --algo md5 | preston cat | grep hasVersion >> README.md
-	echo -e "\`\`\`\n" >> README.md
+	cp README.md dist/README.md
+	echo -e "\n## Provenance\n\nRunning \n\`\`\`bash\npreston cat $(HEAD)\n\`\`\`\n on $(TRACK_DATE) using preston v$(PRESTON_VERSION) produced:\n\n\`\`\` " >> dist/README.md
+	preston head --algo md5 | preston cat | grep hasVersion >> dist/README.md
+	echo -e "\`\`\`\n" >> dist/README.md
 
 dist/trait.json: HEAD
 	mkdir -p dist
@@ -26,7 +27,7 @@ dist/trait.json: HEAD
 	  | grep hasVersion \
 	  | grep -v terms \
 	  | grep -v tbHierarchy \
-	  | grep -v sources.tsv \
+	  | grep -v sources \
 	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
 	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "tb:resourceUrl": "https://doi.org/10.5281/zenodo.\3", "tb:resourceID": "\5" }|g' \
 	  | sort | uniq \
