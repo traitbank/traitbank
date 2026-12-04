@@ -1,10 +1,10 @@
 SHELL = /bin/bash
 
-PRESTON_VERSION = $(preston version)
+PRESTON_VERSION = $(shell preston version)
 
-HEAD = $(preston head --algo md5)
+HEAD = $(shell preston head --algo md5)
 
-TRACK_DATE = $(preston head --algo md5 | preston cat | grep startedAtTime | head -1 | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}')
+TRACK_DATE = $(shell preston head --algo md5 | preston cat | grep startedAtTime | head -1 | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}')
 
 all: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv dist/README.md
 
@@ -13,7 +13,7 @@ clean:
 
 dist/README.md:
 	mkdir -p dist
-	cp README.md dist/README.md
+	touch dist/README.md
 
 HEAD: dist/README.md
 	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
