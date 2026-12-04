@@ -26,7 +26,7 @@ dist/trait.json: HEAD
 	  | grep hasVersion \
 	  | grep -v terms \
 	  | grep -v tbHierarchy \
-	  | grep -v references \
+	  | grep -v sources.tsv \
 	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
 	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "tb:resourceUrl": "https://doi.org/10.5281/zenodo.\3", "tb:resourceID": "\5" }|g' \
 	  | sort | uniq \
@@ -51,5 +51,5 @@ dist/taxon.tsv: HEAD
 	cat HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
 
 dist/reference.tsv: HEAD
-	cat HEAD | preston cat | grep hasVersion | grep references | preston cat > dist/reference.tsv
+	cat HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
 
