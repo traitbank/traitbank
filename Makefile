@@ -14,9 +14,6 @@ HEAD: dist/README.md
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
 	preston head --algo md5 > HEAD
-	echo -e "\n## Provenance\n\nRunning \n\`\`\`bash\npreston cat $(shell preston head --algo md5)\n\`\`\`\n on $(shell preston head --algo md5 | preston cat | grep startedAtTime | head -1 | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}') using preston v$(shell preston version) produced:\n\n\`\`\` " >> dist/README.md
-	preston head --algo md5 | preston cat | grep hasVersion >> dist/README.md
-	echo -e "\`\`\`\n" >> dist/README.md
 
 dist/trait.json: HEAD
 	mkdir -p dist
