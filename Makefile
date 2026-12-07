@@ -9,15 +9,21 @@ dist/README.md:
 	mkdir -p dist
 	touch dist/README.md
 
-HEAD: dist/README.md
+dist/HEAD: dist/README.md
 	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
-	preston head --algo md5 > HEAD
+	preston head --algo md5 > dist/HEAD
+	# record provenance in README.md
+	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> README.md
+	cat dist/HEAD >> README.md
+	echo -e "\n and their associated provenance log\n```"
+	preston ls --algo md5 >> README.md
+	echo -e "\n```"
 
-dist/trait.json: HEAD
+dist/trait.json: dist/HEAD
 	mkdir -p dist
-	cat HEAD | preston cat \
+	cat dist/HEAD | preston cat \
 	  | grep hasVersion \
 	  | grep traits.tsv \
 	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
@@ -37,12 +43,14 @@ dist/trait.tsv: dist/trait.json json2tsv.jq
 	cat header.json | jq --raw-output '. | @tsv' > dist/trait.tsv
 	cat dist/trait.json | jq --raw-output -f json2tsv.jq >> dist/trait.tsv
 
-dist/term.tsv: HEAD
-	cat HEAD | preston cat | grep hasVersion | grep terms | preston cat > dist/term.tsv
+dist/term.tsv: dist/HEAD
+	cat dist/HEAD | preston cat | grep hasVersion | grep terms | preston cat > dist/term.tsv
 
-dist/taxon.tsv: HEAD
-	cat HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
+dist/taxon.tsv: dist/HEAD
+	cat dist/HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
 
-dist/source.tsv: HEAD
-	cat HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
+dist/source.tsv: dist/HEAD
+	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
 
+dist/data.zip: dist/HEAD
+	zip -r dist/data.zip data/*
