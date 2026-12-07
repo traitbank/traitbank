@@ -17,9 +17,9 @@ dist/HEAD: dist/README.md
 	# record provenance in README.md
 	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> README.md
 	cat dist/HEAD >> README.md
-	echo -e "\n and their associated provenance log\n```"
+	echo -e "\n and their associated provenance log\n\`\`\`"
 	preston ls --algo md5 >> README.md
-	echo -e "\n```"
+	echo -e "\n\`\`\`"
 
 dist/trait.json: dist/HEAD
 	mkdir -p dist
