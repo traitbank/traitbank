@@ -15,12 +15,7 @@ jobs:
         with:
           name: traitbank
           path: |
-            data/**
             dist/*
-            HEAD
-            README.md
-            Makefile
-            *.jq
       - name: trait.tsv
         uses: actions/upload-artifact@v7
         with:

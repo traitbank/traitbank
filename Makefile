@@ -14,12 +14,13 @@ dist/HEAD: dist/README.md
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
 	preston head --algo md5 > dist/HEAD
+	cp -r data dist/
 	# record provenance in README.md
-	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> README.md
-	cat dist/HEAD >> README.md
-	echo -e "\n and their associated provenance log\n\`\`\`"
-	preston ls --algo md5 >> README.md
-	echo -e "\n\`\`\`"
+	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
+	cat dist/HEAD >> dist/README.md
+	echo -e "\n and their associated provenance log\n\`\`\`" >> dist/README.md
+	preston ls --algo md5 >> dist/README.md
+	echo -e "\n\`\`\`" >> dist/README.md
 
 dist/trait.json: dist/HEAD
 	mkdir -p dist
@@ -52,5 +53,3 @@ dist/taxon.tsv: dist/HEAD
 dist/source.tsv: dist/HEAD
 	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
 
-dist/data.zip: dist/HEAD
-	zip -r dist/data.zip data/*
