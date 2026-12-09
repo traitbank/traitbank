@@ -22,10 +22,10 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	duckdb -markdown -c "select * from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" >> dist/README.md
 	
 	echo -e "\n### Table taxon.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.tsv') order by column_name DESC" >> dist/README.md
+	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.tsv') order by column_name DESC" >> dist/README.md
 	
 	echo -e "\n### Table source.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
+	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
 	
 	# record provenance in README.md
 	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
