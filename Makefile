@@ -1,26 +1,45 @@
 SHELL = /bin/bash
 
-all: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv dist/README.md
+all: dist/HEAD dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv dist/README.md
 
 clean:
 	rm -rf data/ dist/ tmp/
 
-dist/README.md:
+dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	mkdir -p dist
-	touch dist/README.md
-
-dist/HEAD: dist/README.md
-	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
-	# retrieve files associated with traitbank deposits
-	preston verify --algo md5 --remote https://zenodo.org
-	preston head --algo md5 > dist/HEAD
-	cp -r data dist/
+	cat static/README.md > dist/README.md
+	
+	echo -e "\n## Files\n\n" >> dist/README.md
+	echo "\`\`\`" >> dist/README.md	
+	md5sum dist/* | grep -v README.md | sed 's+^+hash://md5/+g' | sed 's+dist/++g' >> dist/README.md
+	sha256sum dist/* | grep -v README.md | sed 's+^+hash://sha256/+g' | sed 's+dist/++g' >> dist/README.md 
+	echo "\`\`\`" >> dist/README.md
+	# table summaries 
+	echo -e "\n### Table trait.tsv\n" >> dist/README.md 
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/trait.tsv') order by column_name DESC" >> dist/README.md
+	
+	echo -e "\n### Table term.tsv\n" >> dist/README.md 
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" >> dist/README.md
+	
+	echo -e "\n### Table taxon.tsv\n" >> dist/README.md 
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.tsv') order by column_name DESC" >> dist/README.md
+	
+	echo -e "\n### Table source.tsv\n" >> dist/README.md 
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
+	
 	# record provenance in README.md
 	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
 	cat dist/HEAD >> dist/README.md
 	echo -e "\n and their associated provenance log\n\`\`\`" >> dist/README.md
 	preston ls --algo md5 >> dist/README.md
 	echo -e "\n\`\`\`" >> dist/README.md
+
+dist/HEAD:
+	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
+	# retrieve files associated with traitbank deposits
+	preston verify --algo md5 --remote https://zenodo.org
+	preston head --algo md5 > dist/HEAD
+	cp -r data dist/
 
 dist/trait.json: dist/HEAD
 	mkdir -p dist
