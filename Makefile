@@ -9,21 +9,29 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	cat static/README.md > dist/README.md
 	
 	echo -e "\n## Files\n\n" >> dist/README.md
+	echo -e "\n### MD5 Signatures\n\n" >> dist/README.md
 	echo "\`\`\`" >> dist/README.md	
 	md5sum dist/* | grep -v README.md | sed 's+^+hash://md5/+g' | sed 's+dist/++g' >> dist/README.md
+	echo "\`\`\`" >> dist/README.md	
+	echo -e "\n### MD256 Signatures\n\n" >> dist/README.md
+	echo "\`\`\`" >> dist/README.md	
 	sha256sum dist/* | grep -v README.md | sed 's+^+hash://sha256/+g' | sed 's+dist/++g' >> dist/README.md 
 	echo "\`\`\`" >> dist/README.md
 	# table summaries 
-	echo -e "\n### Table trait.tsv\n" >> dist/README.md 
+	echo -e "\n### trait.tsv\n" >> dist/README.md 
 	duckdb -markdown -c "select * from (SUMMARIZE 'dist/trait.tsv') order by column_name DESC" >> dist/README.md
+	echo -e "\n#### example trait record\n\n" >> dist/README.md
+	duckdb -markdown -c "select * from 'dist/trait.tsv' LIMIT 1" >> dist/README.md
 	
-	echo -e "\n### Table term.tsv\n" >> dist/README.md 
+	echo -e "\n### term.tsv\n" >> dist/README.md 
 	duckdb -markdown -c "select * from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" >> dist/README.md
+	echo -e "\n#### example term record\n\n" >> dist/README.md
+	duckdb -markdown -c "select * from 'dist/term.tsv' LIMIT 1" >> dist/README.md
 	
-	echo -e "\n### Table taxon.tsv\n" >> dist/README.md 
+	echo -e "\n### taxon.tsv\n" >> dist/README.md 
 	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.tsv') order by column_name DESC" >> dist/README.md
 	
-	echo -e "\n### Table source.tsv\n" >> dist/README.md 
+	echo -e "\n### source.tsv\n" >> dist/README.md 
 	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
 	
 	# record provenance in README.md
