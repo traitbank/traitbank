@@ -6,7 +6,6 @@ clean:
 	rm -rf data/ dist/ tmp/
 
 dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
-	mkdir -p dist
 	cat static/README.md > dist/README.md
 	
 	echo -e "\n## Files\n\n" >> dist/README.md
@@ -35,6 +34,7 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	echo -e "\n\`\`\`" >> dist/README.md
 
 dist/HEAD:
+	mkdir -p dist
 	preston track --algo md5 "https://zenodo.org/api/communities/traitbank"
 	# retrieve files associated with traitbank deposits
 	preston verify --algo md5 --remote https://zenodo.org
