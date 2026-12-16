@@ -13,7 +13,7 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	echo "\`\`\`" >> dist/README.md	
 	md5sum dist/* | grep -v README.md | sed 's+^+hash://md5/+g' | sed 's+dist/++g' >> dist/README.md
 	echo "\`\`\`" >> dist/README.md	
-	echo -e "\n### MD256 Signatures\n\n" >> dist/README.md
+	echo -e "\n### SHA256 Signatures\n\n" >> dist/README.md
 	echo "\`\`\`" >> dist/README.md	
 	sha256sum dist/* | grep -v README.md | sed 's+^+hash://sha256/+g' | sed 's+dist/++g' >> dist/README.md 
 	echo "\`\`\`" >> dist/README.md
