@@ -8,7 +8,7 @@ Compiles an up-to-date TraitBank corpus from the resources published in TraitBan
 
 ## Building TraitBank
 
-To compile traitbank from their sources available their [Zenodo](https://zenodo.org/communities/traitbank], please run the following on a ```*nix``` system with GNU Make, Bash, jq, mlr and preston available:
+To compile traitbank from their sources available their [Zenodo](https://zenodo.org/communities/traitbank), please run the following on a ```*nix``` system with GNU Make, Bash, jq, mlr and preston available:
 
 ```
 make
