@@ -18,24 +18,30 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	sha256sum dist/* | grep -v README.md | sed 's+^+hash://sha256/+g' | sed 's+dist/++g' >> dist/README.md 
 	echo "\`\`\`" >> dist/README.md
 	# table summaries 
-	echo -e "\n### trait.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/trait.tsv') order by column_name DESC" >> dist/README.md
-	echo -e "\n#### example trait record\n\n" >> dist/README.md
-	duckdb -markdown -c "select * from 'dist/trait.tsv' LIMIT 1" >> dist/README.md
+	echo -e "\n### trait.tsv\n\`\`\`json" >> dist/README.md 
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/trait.tsv') order by column_name DESC" | jq . >> dist/README.md
+	echo -e "\`\`\`\n#### example trait record\n\n\`\`\`json" >> dist/README.md
+	duckdb -json -c "select * from 'dist/trait.tsv' LIMIT 1" | jq . >> dist/README.md
 	
-	echo -e "\n### term.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" >> dist/README.md
-	echo -e "\n#### example term record\n\n" >> dist/README.md
-	duckdb -markdown -c "select * from 'dist/term.tsv' LIMIT 1" >> dist/README.md
+	echo -e "\`\`\`\n### term.tsv\n\`\`\`json" >> dist/README.md 
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" | jq . >> dist/README.md
+	echo -e "\`\`\`\n#### example term record\n\n\`\`\`json" >> dist/README.md
+	duckdb -json -c "select * from 'dist/term.tsv' LIMIT 1" | jq . >> dist/README.md
 	
-	echo -e "\n### taxon.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.parquet') order by column_name DESC" >> dist/README.md
+	echo -e "\`\`\`\n### taxon.tsv\n\`\`\`json" >> dist/README.md 
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/taxon.parquet') order by column_name DESC" | jq . >> dist/README.md
 	
-	echo -e "\n### source.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
+	echo -e "\`\`\`\n#### example taxon record\n\n\`\`\`json" >> dist/README.md
+	duckdb -json -c "select * from 'dist/taxon.parquet' LIMIT 1" | jq . >> dist/README.md
+	
+	echo -e "\`\`\`\n### source.tsv\n\`\`\`json" >> dist/README.md 
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/source-patched.tsv') order by column_name DESC" | jq . >> dist/README.md
+	
+	echo -e "\`\`\`\n#### example source record\n\n\`\`\`json" >> dist/README.md
+	duckdb -json -c "select * from 'dist/source-patched.tsv' LIMIT 1" | jq . >> dist/README.md
 	
 	# record provenance in README.md
-	echo -e "\n## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
+	echo -e "\`\`\`\n## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
 	cat dist/HEAD >> dist/README.md
 	echo -e "\n and their associated provenance log\n\`\`\`" >> dist/README.md
 	preston ls --algo md5 >> dist/README.md
@@ -80,5 +86,5 @@ dist/taxon.tsv: dist/HEAD
 	duckdb -c "COPY (SELECT * FROM read_csv('dist/taxon-patched.tsv', sample_size=-1)) TO 'dist/taxon.parquet'" 
 
 dist/source.tsv: dist/HEAD
-	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip | tr -d '\r' > dist/source.tsv
+	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip | tee source.tsv | tr -d '\r' > dist/source-patched.tsv
 
