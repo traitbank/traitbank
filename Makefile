@@ -86,5 +86,5 @@ dist/taxon.tsv: dist/HEAD
 	duckdb -c "COPY (SELECT * FROM read_csv('dist/taxon-patched.tsv', sample_size=-1)) TO 'dist/taxon.parquet'" 
 
 dist/source.tsv: dist/HEAD
-	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip | tee source.tsv | tr -d '\r' > dist/source-patched.tsv
+	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip > dist/source.tsv
 
