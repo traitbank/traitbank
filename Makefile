@@ -77,10 +77,8 @@ dist/term.tsv: dist/HEAD
 dist/taxon.tsv: dist/HEAD
 	cat dist/HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
 	cat dist/taxon.tsv | grep -v "^A:" > dist/taxon-patched.tsv
-	duckdb -c "COPY (SELECT * FROM read_csv('taxon-patched.tsv', sample_size=-1)) TO 'taxon.parquet'" 
+	duckdb -c "COPY (SELECT * FROM read_csv('dist/taxon-patched.tsv', sample_size=-1)) TO 'dist/taxon.parquet'" 
 
 dist/source.tsv: dist/HEAD
-	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv.zip
-	unzip -p dist/source.tsv sources.tsv > dist/source.tsv
-	rm dist/source.tsv.zip
+	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip > dist/source.tsv
 
