@@ -35,10 +35,10 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	duckdb -json -c "select * from 'dist/taxon.parquet' LIMIT 1" | jq . >> dist/README.md
 	
 	echo -e "\`\`\`\n### source.tsv\n\`\`\`json" >> dist/README.md 
-	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/source-patched.tsv') order by column_name DESC" | jq . >> dist/README.md
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" | jq . >> dist/README.md
 	
 	echo -e "\`\`\`\n#### example source record\n\n\`\`\`json" >> dist/README.md
-	duckdb -json -c "select * from 'dist/source-patched.tsv' LIMIT 1" | jq . >> dist/README.md
+	duckdb -json -c "select * from 'dist/source.tsv' LIMIT 1" | jq . >> dist/README.md
 	
 	# record provenance in README.md
 	echo -e "\`\`\`\n## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
