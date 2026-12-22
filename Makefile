@@ -32,10 +32,10 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.parquet') order by column_name DESC" >> dist/README.md
 	
 	echo -e "\n### source.tsv\n" >> dist/README.md 
-	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
 	
 	# record provenance in README.md
-	echo -e "## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
+	echo -e "\n## Provenance\n\nOrigin of this traitbank dataset is available via version " >> dist/README.md
 	cat dist/HEAD >> dist/README.md
 	echo -e "\n and their associated provenance log\n\`\`\`" >> dist/README.md
 	preston ls --algo md5 >> dist/README.md
@@ -80,5 +80,5 @@ dist/taxon.tsv: dist/HEAD
 	duckdb -c "COPY (SELECT * FROM read_csv('dist/taxon-patched.tsv', sample_size=-1)) TO 'dist/taxon.parquet'" 
 
 dist/source.tsv: dist/HEAD
-	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip > dist/source.tsv
+	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat | gunzip | tr -d '\r' > dist/source.tsv
 
