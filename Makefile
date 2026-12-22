@@ -29,7 +29,7 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	duckdb -markdown -c "select * from 'dist/term.tsv' LIMIT 1" >> dist/README.md
 	
 	echo -e "\n### taxon.tsv\n" >> dist/README.md 
-	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon-patched.tsv') order by column_name DESC" >> dist/README.md
+	duckdb -markdown -c "select * from (SUMMARIZE 'dist/taxon.parquet') order by column_name DESC" >> dist/README.md
 	
 	echo -e "\n### source.tsv\n" >> dist/README.md 
 	true || duckdb -markdown -c "select * from (SUMMARIZE 'dist/source.tsv') order by column_name DESC" >> dist/README.md
@@ -77,6 +77,7 @@ dist/term.tsv: dist/HEAD
 dist/taxon.tsv: dist/HEAD
 	cat dist/HEAD | preston cat | grep hasVersion | grep tbHierarchy | preston cat > dist/taxon.tsv
 	cat dist/taxon.tsv | grep -v "^A:" > dist/taxon-patched.tsv
+	duckdb -c "COPY (SELECT * FROM read_csv('taxon-fixed.tsv', sample_size=-1)) TO 'taxon.parquet' 
 
 dist/source.tsv: dist/HEAD
 	cat dist/HEAD | preston cat | grep hasVersion | grep sources | preston cat > dist/source.tsv
