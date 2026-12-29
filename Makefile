@@ -59,14 +59,14 @@ dist/trait.json: dist/HEAD
 	mkdir -p dist
 	cat dist/HEAD | preston cat \
 	  | grep hasVersion \
-	  | grep traits.tsv \
+	  | grep trait.tsv.gz \
 	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
 	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "tb:resourceUrl": "https://doi.org/10.5281/zenodo.\3", "tb:resourceID": "\5" }|g' \
 	  | sort | uniq \
 	  > dist/trait-files.json
 	  cat dist/trait-files.json \
 	  | jq --raw-output '.["tb:resourceID"]' \
-	  | xargs -I{} bash -c "preston cat {} | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"tb:resourceID\" : \"{}\" }'" \
+	  | xargs -I{} bash -c "preston cat {} | gunzip | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"tb:resourceID\" : \"{}\" }'" \
 	  > dist/trait.json.tmp
 	  cat dist/trait.json.tmp \
 	  | mlr --ijsonl --ojsonl join -j 'tb:resourceID' -f dist/trait-files.json \
