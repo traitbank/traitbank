@@ -17,3 +17,19 @@ make
 after getting this repository copied (e.g., using ```git clone```, or download a zip archive) onto a ```*nix``` system that has GNU Make and Bash available.
 
 This should generate a ```dist``` folder with files like ```dist/traits.tsv``` in it. The recipe for creating TraitBank is stored in [```Makefile```](./Makefile)
+
+## Resource files 
+
+Traitbank is compiled from resource files. The following resource files are available:
+
+ name | description
+ --- | --- 
+ trait.tsv.gz | contains coded traits associated with taxa as described in sources
+ term.tsv.gz | contains terms (codes) used to identify specific traits
+ occurrence.tsv.gz | 
+ taxon.tsv.gz | taxonomic information associated with taxonomic organisms. 
+ source.tsv.gz | bibliographic information of trait data sources
+
+Note that all resource files are gzipped to optimize upload speed and lower transfer bandwidth needs. 
+
+
