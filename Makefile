@@ -19,9 +19,9 @@ dist/README.md: dist/trait.tsv dist/term.tsv dist/taxon.tsv dist/source.tsv
 	echo "\`\`\`" >> dist/README.md
 	# table summaries 
 	echo -e "\n### trait.tsv\n\`\`\`json" >> dist/README.md 
-	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/trait.tsv') order by column_name DESC" | jq . >> dist/README.md
+	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE SELECT * FROM read_csv('dist/trait.tsv', sample_size=-1)) order by column_name DESC" | jq . >> dist/README.md
 	echo -e "\`\`\`\n#### example trait record\n\n\`\`\`json" >> dist/README.md
-	duckdb -json -c "select * from 'dist/trait.tsv' LIMIT 1" | jq . >> dist/README.md
+	duckdb -json -c "select * from read_csv('dist/trait.tsv', sample_size=-1) LIMIT 1" | jq . >> dist/README.md
 	
 	echo -e "\`\`\`\n### term.tsv\n\`\`\`json" >> dist/README.md 
 	duckdb -json -c "select column_name, column_type, min, max, approx_unique, count, null_percentage from (SUMMARIZE 'dist/term.tsv') order by column_name DESC" | jq . >> dist/README.md
