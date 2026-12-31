@@ -32,4 +32,6 @@ Traitbank is compiled from resource files. The following resource files are avai
 
 Note that all resource files are gzipped to optimize upload speed and lower transfer bandwidth needs. 
 
+## Rules
 
+ 1. Only include trait records with positive integer values as taxonKey (e.g., records with taxonKey 'unmapped' are ignored). See design note by Jen Hammock at [https://github.com/traitbank/traitbank/issues/14#issuecomment-8264540654](https://github.com/traitbank/traitbank/issues/14#issuecomment-8264540654).
