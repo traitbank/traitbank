@@ -66,7 +66,7 @@ dist/trait.json: dist/HEAD
 	  > dist/trait-files.json
 	  cat dist/trait-files.json \
 	  | jq --raw-output '.["resourceID"]' \
-	  | xargs -I{} bash -c "preston cat {} | gunzip | sed -f static/trait-patches.sed | grep -vPf static/trait-excludes.grep | mlr --itsvlite --ojsonl --jvquoteall --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" | jq -c '.taxonKey |= split("|")' \
+	  | xargs -I{} bash -c "preston cat {} | gunzip | sed -f static/trait-patches.sed | grep -vPf static/trait-excludes.grep | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" \
 	  > dist/trait.json.tmp
 	  cat dist/trait.json.tmp \
 	  | mlr --ijsonl --ojsonl join -j 'resourceID' -f dist/trait-files.json \
@@ -84,7 +84,7 @@ dist/trait.json: dist/HEAD
 	  cat dist/trait-files-non-gzip.json >> dist/trait-files.json
 	  cat dist/trait-files-non-gzip.json \
 	  | jq --raw-output '.["resourceID"]' \
-	  | xargs -I{} bash -c "preston cat {} | sed -f static/trait-patches.sed | grep -vPf static/trait-excludes.grep | mlr --itsvlite --ojsonl --jvquoteall --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" | jq -c '.taxonKey |= split("|")' \
+	  | xargs -I{} bash -c "preston cat {} | sed -f static/trait-patches.sed | grep -vPf static/trait-excludes.grep | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" \
 	  > dist/trait.json.tmp
 	  cat dist/trait.json.tmp \
 	  | mlr --ijsonl --ojsonl join -j 'resourceID' -f dist/trait-files-non-gzip.json \
