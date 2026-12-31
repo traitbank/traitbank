@@ -59,7 +59,7 @@ dist/trait.json: dist/HEAD
 	mkdir -p dist
 	cat dist/HEAD | preston cat \
 	  | grep hasVersion \
-	  | grep trait.tsv.gz \
+	  | grep -E "[Tt]rait[s]{0,1}.tsv.gz" \
 	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
 	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "resourceUrl": "https://doi.org/10.5281/zenodo.\3", "resourceID": "\5" }|g' \
 	  | sort | uniq \
@@ -71,6 +71,24 @@ dist/trait.json: dist/HEAD
 	  cat dist/trait.json.tmp \
 	  | mlr --ijsonl --ojsonl join -j 'resourceID' -f dist/trait-files.json \
 	  > dist/trait.json
+	  rm dist/trait.json.tmp
+	# support non-standard trait file publications for now 
+	# https://github.com/traitbank/traitbank/issues/9
+	cat dist/HEAD | preston cat \
+	  | grep hasVersion \
+	  | grep -E "[Tt]rait[s]{0,1}.tsv[^.]" \
+	  | grep -E "^<https://zenodo.org/(api/){0,1}records/.*" \
+	  | sed -E 's|^(<https://zenodo.org/(api/){0,1}records/)([0-9]+)(.*)(hash://md5/[a-f0-9]{32}).*|{ "resourceUrl": "https://doi.org/10.5281/zenodo.\3", "resourceID": "\5" }|g' \
+	  | sort | uniq \
+	  > dist/trait-files-non-gzip.json
+	  cat dist/trait-files-non-gzip.json >> dist/trait-files.json
+	  cat dist/trait-files-non-gzip.json \
+	  | jq --raw-output '.["resourceID"]' \
+	  | xargs -I{} bash -c "preston cat {} | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" \
+	  > dist/trait.json.tmp
+	  cat dist/trait.json.tmp \
+	  | mlr --ijsonl --ojsonl join -j 'resourceID' -f dist/trait-files-non-gzip.json \
+	  >> dist/trait.json
 	  rm dist/trait.json.tmp
 
 dist/trait.tsv: dist/trait.json json2tsv.jq
