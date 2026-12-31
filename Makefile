@@ -66,7 +66,7 @@ dist/trait.json: dist/HEAD
 	  > dist/trait-files.json
 	  cat dist/trait-files.json \
 	  | jq --raw-output '.["resourceID"]' \
-	  | xargs -I{} bash -c "preston cat {} | gunzip | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" \
+	  | xargs -I{} bash -c "preston cat {} | gunzip | sed -f static/trait-patches.sed | mlr --itsvlite --ojsonl --no-auto-unflatten cat | jq -c '. += {\"resourceID\" : \"{}\" }'" \
 	  > dist/trait.json.tmp
 	  cat dist/trait.json.tmp \
 	  | mlr --ijsonl --ojsonl join -j 'resourceID' -f dist/trait-files.json \
